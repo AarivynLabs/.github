@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Render and validation output (keep only profile/assets/ under version control)
+out/
+frames/
+*.mp4
+validation-report.json
+validation-report.md
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

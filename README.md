@@ -1,48 +1,63 @@
-![Aarivyn — Research, Engineering and Ventures. From Inquiry to Implementation.](assets/aarivyn-banner.gif)
+# Aarivyn `.github` repository
 
-[Static banner (no animation)](assets/aarivyn-banner-static.png)
+This repository holds Aarivyn's public GitHub organisation profile, the sources and tooling that produce its animated banner, and the organisation-wide default community files.
 
-# Aarivyn
+- **The public profile** is [`profile/README.md`](profile/README.md). GitHub shows it on the organisation's overview page.
+- **The default community files**, [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), apply to every Aarivyn repository that does not provide its own.
 
-**Research · Engineering · Ventures**
+This file explains how to maintain the repository itself.
 
-Aarivyn is an emerging multidisciplinary research, engineering and venture-development organisation. We bring together people across scientific, technical and entrepreneurial disciplines to investigate difficult problems, develop technology and translate promising ideas into practical applications.
+## Layout
 
-Our community is a foundation for collaboration. Research, experimentation and engineering give that collaboration direction; venture development provides a path towards application where the evidence supports it.
+```text
+.
+├── profile/
+│   ├── README.md                    public organisation profile
+│   └── assets/
+│       ├── aarivyn-banner.gif       animated banner, 1200x450, 10 s loop (generated)
+│       ├── aarivyn-banner-static.png first frame of the banner (generated)
+│       └── aarivyn-logo.png         emblem and wordmark on obsidian (generated)
+├── branding/
+│   ├── source/                      supplied artwork, preserved unmodified
+│   ├── fonts/                       Inter Light and its licence (SIL OFL 1.1)
+│   ├── render_banner.py             banner renderer
+│   ├── extract_logo.py              logo extraction
+│   ├── banner_config.json           every rendering control
+│   └── requirements.txt             pinned Python dependencies
+├── scripts/validate_profile.py      repository and asset validation
+├── tests/test_render_banner.py      renderer unit tests
+├── docs/
+│   ├── BRAND_GUIDELINES.md          identity, palette, typography, usage rules
+│   ├── MAINTAINERS.md               regenerating, validating and changing the assets
+│   ├── PUBLISHING.md                integrating changes into the live repository
+│   └── CODESPACES_SETUP.md          the same, step by step in GitHub Codespaces
+└── .github/workflows/
+    ├── validate-profile.yml         tests and validation on pull requests
+    └── render-banner.yml            manual re-render, uploaded for review
+```
 
-## Research and development
+## Quick start
 
-| Domain | Areas of interest |
-| :--- | :--- |
-| Computational sciences | Artificial intelligence, algorithms, simulation, computational modeling and data systems |
-| Life sciences and biotechnology | Bioinformatics, computational biology and biomolecular modelling |
-| Quantum technologies | Quantum information, computation and emerging computational methods |
-| Cybersecurity | Secure systems, verification, privacy and digital trust |
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r branding/requirements.txt
+python -m unittest discover -s tests -v
+python scripts/validate_profile.py --render-check
+```
 
-We also recognize robotics, aerospace, nuclear innovation and other emerging technologies as areas for potential exploration as our capabilities and resources develop. These interests do not imply active programmes or established laboratory facilities.
+Regenerating the assets also needs FFmpeg:
 
-## From inquiry to implementation
+```bash
+python branding/render_banner.py --profile github \
+    --gif profile/assets/aarivyn-banner.gif --still profile/assets/aarivyn-banner-static.png
+python branding/extract_logo.py profile/assets/aarivyn-logo.png
+```
 
-**Inquiry → Research → Experimentation → Engineering → Validation → Application**
+See [docs/MAINTAINERS.md](docs/MAINTAINERS.md) for the configuration reference, the encoding trade-offs and how to replace the logo with a vector master.
 
-We pursue research for the knowledge it produces and build technology to address meaningful problems. Work may take the form of a computational experiment, a technical publication, an engineering tool, a prototype or a commercial venture.
+## Rules for changes
 
-Not every experiment needs to become a product.
-
-## Engineering and research principles
-
-- Correctness, security and privacy are design requirements.
-- Architecture and implementation should remain understandable and maintainable.
-- Experiments should be reproducible where practical, with meaningful validation and honest reporting of limitations.
-- Research and technical claims should be supported by evidence, not aspiration.
-- Collaboration should respect intellectual property, confidentiality and the responsibilities of each contributor.
-
-## Open development and collaboration
-
-This GitHub organisation hosts selected work associated with Aarivyn. Public repositories contain material approved for external access; proprietary systems, unpublished research and sensitive infrastructure are maintained separately.
-
-We welcome collaboration with researchers, engineers, students, institutions and independent contributors where interests and project requirements align. Refer to each repository's contribution guidelines, security policy and licence before participating. Public visibility alone does not grant permission to reuse or redistribute the material.
-
----
-
-**Aarivyn — From Inquiry to Implementation.**
+- **Branding.** The emblem, wordmark, wording and palette change only with approval. See [docs/BRAND_GUIDELINES.md](docs/BRAND_GUIDELINES.md).
+- **Generated assets.** Files in `profile/assets/` are generated. Change the source or the configuration, re-render, and commit both together. The validator detects assets that no longer match their sources.
+- **Workflows.** Workflows never commit, push or publish. Rendered output is uploaded for human review, and adopted through a normal pull request.
+- **Merging.** Everything reaches the default branch through a reviewed pull request. See [docs/PUBLISHING.md](docs/PUBLISHING.md).

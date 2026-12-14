@@ -1,0 +1,66 @@
+name: Validate profile
+
+# Runs when anything that affects the profile, its assets or their sources changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "profile/**"
+      - "branding/**"
+      - "scripts/**"
+      - "tests/**"
+      - "docs/**"
+      - "*.md"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "profile/**"
+      - "branding/**"
+      - "scripts/**"
+      - "tests/**"
+      - "docs/**"
+      - "*.md"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: branding/requirements.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check -r branding/requirements.txt
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate profile, documentation, workflows and assets
+        run: >-
+          python scripts/validate_profile.py --render-check
+          --json validation-report.json --markdown validation-report.md
+
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f validation-report.md ]; then
+            cat validation-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi

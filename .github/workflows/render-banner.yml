@@ -1,0 +1,124 @@
+name: Render banner
+
+# Manually regenerates the banner and logo for human review. The output is
+# uploaded as a workflow artifact only: nothing is committed or published.
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Random seed (leave blank to use the configured seed)"
+        required: false
+        default: ""
+      duration:
+        description: "Loop length in seconds, 8-12 (blank: configured)"
+        required: false
+        default: ""
+      fps:
+        description: "Frame rate; must give a whole-centisecond GIF delay, e.g. 10, 12.5, 20 (blank: configured)"
+        required: false
+        default: ""
+      master_video:
+        description: "Also render the 1600x600 H.264 master"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-banner
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: branding/requirements.txt
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check -r branding/requirements.txt
+
+      # Inputs reach the script through environment variables and are checked
+      # against strict patterns, so they cannot inject shell commands.
+      - name: Check inputs
+        env:
+          SEED: ${{ github.event.inputs.seed }}
+          DURATION: ${{ github.event.inputs.duration }}
+          FPS: ${{ github.event.inputs.fps }}
+        run: |
+          [[ -z "$SEED" || "$SEED" =~ ^[0-9]{1,10}$ ]] || { echo "::error::seed must be a whole number"; exit 1; }
+          [[ -z "$DURATION" || "$DURATION" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::duration must be a number"; exit 1; }
+          [[ -z "$FPS" || "$FPS" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::fps must be a number"; exit 1; }
+
+      - name: Render banner, static frame and logo
+        env:
+          SEED: ${{ github.event.inputs.seed }}
+          DURATION: ${{ github.event.inputs.duration }}
+          FPS: ${{ github.event.inputs.fps }}
+          MASTER: ${{ github.event.inputs.master_video }}
+        run: |
+          options=()
+          [[ -n "$SEED" ]] && options+=(--seed "$SEED")
+          [[ -n "$DURATION" ]] && options+=(--duration "$DURATION")
+          [[ -n "$FPS" ]] && options+=(--fps "$FPS")
+          mkdir -p out
+          python branding/render_banner.py --profile github "${options[@]}" \
+            --gif out/aarivyn-banner.gif --still out/aarivyn-banner-static.png \
+            --write-config out/effective-config.json
+          python branding/extract_logo.py out/aarivyn-logo.png
+          if [[ "$MASTER" == "true" ]]; then
+            python branding/render_banner.py --profile master "${options[@]}" --mp4 out/aarivyn-banner-master.mp4
+          fi
+
+      - name: Validate rendered assets
+        run: >-
+          python scripts/validate_profile.py --assets-only --assets-dir out
+          --config out/effective-config.json
+          --json out/validation-report.json --markdown out/validation-report.md
+
+      - name: Compare with committed assets
+        if: always()
+        run: |
+          {
+            cat out/validation-report.md 2>/dev/null || true
+            echo
+            echo "### Rendered files"
+            echo
+            echo '| File | Size | Identical to committed file |'
+            echo '| --- | --- | --- |'
+            for f in out/*.gif out/*.png out/*.mp4; do
+              [[ -f "$f" ]] || continue
+              committed="profile/assets/$(basename "$f")"
+              same="n/a"
+              [[ -f "$committed" ]] && { cmp -s "$f" "$committed" && same=yes || same=no; }
+              echo "| $(basename "$f") | $(du -h "$f" | cut -f1) | $same |"
+            done
+            echo
+            echo "Byte-for-byte differences are expected when FFmpeg on the runner differs from the version used locally; the validation above compares the images themselves."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload for review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aarivyn-banner-${{ github.run_number }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14

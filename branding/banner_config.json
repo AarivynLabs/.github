@@ -1,0 +1,141 @@
+{
+  "_about": "Configuration for render_banner.py. Coordinates are master-canvas pixels (1600x600); the 1600x595 artwork is padded with 5 black rows at the bottom, so artwork coordinates equal canvas coordinates. Brightness values are particle energies on the master canvas (sum of 8-bit levels over a particle's footprint). See docs/MAINTAINERS.md.",
+
+  "seed": 20261214,
+
+  "source": {
+    "artwork": "source/original-banner.jpg",
+    "canvas": [1600, 600]
+  },
+
+  "loop": {
+    "duration_s": 10.0,
+    "fps": 12.5
+  },
+
+  "palette": {
+    "obsidian": "#040507",
+    "graphite": "#2A2D31",
+    "silver": "#B9BEC5",
+    "off_white": "#E4E6E9",
+    "cold_grey": "#8A9099",
+    "icy_blue": "#7FB6CC"
+  },
+
+  "brand": {
+    "emblem_box": [370, 222, 538, 362],
+    "wordmark_box": [534, 226, 958, 274],
+    "rule_box": [545, 322, 1101, 332],
+    "logo_override": null,
+    "retired_text_boxes": [[536, 280, 1112, 318], [536, 334, 1112, 372]],
+    "artifact_boxes": [[322, 366, 386, 381]],
+    "cleanup_region": [120, 120, 1110, 470],
+    "cleanup_floor_threshold": 2.0,
+    "cleanup_feather_px": 14,
+    "clearance_px": 16,
+    "clearance_feather_px": 18,
+    "card_fill": {
+      "region": [352, 200, 1130, 382],
+      "density_sigma_px": 30,
+      "density_scale": 0.85
+    }
+  },
+
+  "text": {
+    "font": "fonts/Inter-Light.otf",
+    "rule_inset_px": 6,
+    "descriptor": {
+      "text": "RESEARCH · ENGINEERING · VENTURES",
+      "size_px": 21,
+      "colour": "silver",
+      "baseline_y": 306
+    },
+    "punchline": {
+      "text": "From Inquiry to Implementation.",
+      "accent_text": "Implementation.",
+      "size_px": 27.5,
+      "tracking_em": 0.012,
+      "colour": "off_white",
+      "accent_colour": "icy_blue",
+      "baseline_y": 362
+    }
+  },
+
+  "particles": {
+    "detect_threshold": 16,
+    "glint_threshold": 150,
+    "background_radius_px": 6,
+    "point_softness_px": 0.75,
+    "halo": 0.35,
+    "icy_fraction": 0.025
+  },
+
+  "structure": {
+    "zone_polygon": [[1085, 150], [1150, 60], [1470, 40], [1600, 120], [1600, 520], [1500, 520], [1330, 470], [1150, 420], [1090, 300]],
+    "zone_feather_px": 26,
+    "sphere_centre": [1284, 252],
+    "sphere_radius": 66
+  },
+
+  "flow": {
+    "band_curve": [[180, -40], [900, 150], [1640, 560]],
+    "curl_amplitude": 0.45,
+    "curl_wavelength_px": 340,
+    "curl_terms": 4,
+    "brand_deflection_px": 30
+  },
+
+  "field": {
+    "drift_px": 17,
+    "twinkle": 0.2,
+    "structure_twinkle": 0.15
+  },
+
+  "sphere_shell": {
+    "count": 600,
+    "symmetry": 8,
+    "turns_per_loop": 1,
+    "brightness": 70,
+    "axis_tilt_deg": 18
+  },
+
+  "internal_circulation": {
+    "count": 140,
+    "turns_per_loop": 1,
+    "brightness": 70,
+    "axis_tilt_deg": 18
+  },
+
+  "orbits": [
+    {"radius_factor": 1.45, "inclination_deg": 72, "tilt_deg": -34, "particles": 7, "laps_per_loop": 1, "brightness": 300, "trail": 7},
+    {"radius_factor": 1.9, "inclination_deg": 78, "tilt_deg": 28, "particles": 5, "laps_per_loop": 1, "brightness": 210, "trail": 7}
+  ],
+
+  "continuum": {
+    "lines": 24,
+    "reach_sphere_fraction": 0.75,
+    "particles_per_line": 24,
+    "density_spread": 0.45,
+    "travel_px": 360,
+    "scatter_px": 3.5,
+    "wave_px": 4.0,
+    "wave_cycles": 2.5,
+    "brightness": 460,
+    "trail": 6,
+    "swirl": 1.1,
+    "attraction": 0.25,
+    "curl_gain_range": [0.4, 1.9],
+    "step_px": 3.0,
+    "max_steps": 900,
+    "min_length_px": 450,
+    "pulses": 2,
+    "pulse_width": 0.03,
+    "pulse_brightness": 650
+  },
+
+  "output": {
+    "preview": {"scale": 0.5, "colours": 128, "dither": "bayer", "bayer_scale": 4, "temporal_deadband": 3},
+    "github": {"scale": 0.75, "colours": 128, "dither": "bayer", "bayer_scale": 4, "temporal_deadband": 4},
+    "master": {"scale": 1.0, "colours": 192, "dither": "bayer", "bayer_scale": 4, "temporal_deadband": 2, "mp4_crf": 16}
+  }
+}

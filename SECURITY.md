@@ -9,8 +9,7 @@ Please report suspected vulnerabilities privately. **Do not open a public issue,
 1. **Preferred:** if the affected repository shows **Report a vulnerability** under its **Security** tab, use it. This opens a private advisory visible only to you and the repository's maintainers.
 2. **Otherwise:** contact Aarivyn at the address below.
 
-> **Security contact: pending organisational approval.** Aarivyn will supply this before publication.
-> `[SECURITY CONTACT EMAIL OR FORM: PENDING ORGANISATIONAL APPROVAL]`
+> **Security contact:** [godfather@aarivyn.com](mailto:godfather@aarivyn.com)
 
 ## What to include
 

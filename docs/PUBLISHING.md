@@ -15,7 +15,7 @@ None of this has been invented. The package contains clearly marked placeholders
 
 | # | Item | Where it goes | Current state |
 | --- | --- | --- | --- |
-| 1 | Security reporting contact (email address or form) | `SECURITY.md`, the `[SECURITY CONTACT …]` placeholder | Pending |
+| 1 | Security reporting contact (email address or form) | `SECURITY.md` | Supplied: godfather@aarivyn.com |
 | 2 | Decision on private vulnerability reporting for public repositories | Repository settings; `SECURITY.md` already prefers it where enabled | Pending |
 | 3 | Code-of-conduct reporting contact | `CODE_OF_CONDUCT.md`, the `[CONDUCT REPORTING CONTACT …]` placeholder | Pending |
 | 4 | Code-of-conduct handling process (who reviews reports, and the possible responses) | `CODE_OF_CONDUCT.md`, the *Reporting* and *Responses* sections; then remove the draft notice | Pending |
